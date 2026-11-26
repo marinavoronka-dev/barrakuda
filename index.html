@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barracuda — Меню и предзаказ</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#141414;color:#fff;font-family:Arial,sans-serif}
+header{text-align:center;padding:35px 15px;background:#1e1e1e}
+h1{color:#d4ad72;letter-spacing:5px;margin:0}
+header p{color:#aaa;font-size:12px}
+main{max-width:1100px;margin:auto;padding:16px 16px 100px}
+input,textarea{width:100%;padding:14px;background:#242424;color:white;border:1px solid #444;border-radius:10px;margin:8px 0}
+nav{display:flex;gap:8px;overflow:auto;padding:14px 0}
+button{border:0;border-radius:10px;padding:12px;cursor:pointer;background:#d4ad72;color:#151515;font-weight:bold}
+nav button{white-space:nowrap;background:#292929;color:white}
+nav button.active{background:#d4ad72;color:#111}
+#menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+.dish{background:#242424;border-radius:15px;overflow:hidden;padding:15px;display:flex;flex-direction:column}
+.dish img{width:100%;height:180px;object-fit:cover;border-radius:10px;cursor:zoom-in}
+.dish h3{font-size:18px}
+.dish p{color:#bbb;font-size:13px;line-height:1.5;flex:1}
+.price{color:#d4ad72;font-size:23px;font-weight:bold}
+.dish button{width:100%;margin-top:12px}
+footer{position:fixed;bottom:0;left:0;right:0;background:#1e1e1e;padding:15px;text-align:center}
+footer button{width:100%;max-width:600px}
+dialog{background:#242424;color:white;border:1px solid #555;border-radius:16px;width:95%;max-width:500px;max-height:90vh}
+dialog::backdrop{background:#000b}
+.line{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid #444}
+.line span{flex:1}
+small{color:#aaa}
+</style>
+</head>
+<body>
+<header>
+<h1>BARRACUDA</h1>
+<p>BEER · ALCOHOL · FOOD | SINCE 2018</p>
+<h2>Твой вечер. Твой вкус.</h2>
+<small>Меню и предзаказ · Демоверсия</small>
+</header>
+<main>
+<input id="search" placeholder="Найти блюдо...">
+<nav id="categories"></nav>
+<section id="menu"></section>
+</main>
+<footer>
+<button id="cartButton">Корзина · 0 ₽</button>
+</footer>
+<dialog id="cartDialog">
+<h2>Ваш предзаказ</h2>
+<div id="cartItems"></div>
+<h3 id="total"></h3>
+<form id="checkout">
+<input placeholder="Имя гостя" required>
+<input type="tel" placeholder="Телефон" required>
+<label>Дата посещения</label>
+<input type="date" required>
+<label>Время посещения</label>
+<input type="time" required>
+<input type="number" min="1" placeholder="Количество гостей" required>
+<textarea placeholder="Пожелания к заказу"></textarea>
+<p><small>Демо: заказ не отправляется в ресторан.</small></p>
+<button type="submit">Сформировать предзаказ</button>
+<button type="button" id="closeCart">Закрыть</button>
+</form>
+</dialog>
+<script>
+const data=[
+["Бургер от шефа","Бургеры",470,"330 г","Говяжья котлета, бекон, чеддер, томаты, огурец, салат, BBQ и фирменный соусы."],
+["Чизбургер от шефа","Бургеры",470,"330 г","Куриная котлета, чеддер, пармезан, овощи, сырный и фирменный соусы."],
+["Хот-дог от шефа","Бургеры",380,"250 г","Колбаска, бекон, огурец, BBQ, кетчуп, горчица, сушёный лук."],
+["Пепперони","Пицца",550,"380 г","Томатный соус, моцарелла, пепперони."],
+["Барбекю","Пицца",550,"380 г","Соус барбекю, моцарелла, копчёная курица, бекон."],
+["Дьявола","Пицца",550,"380 г","Томатный соус, моцарелла, пепперони, халапеньо."],
+["Груша-горгонзола","Пицца",600,"380 г","Моцарелла, груша, горгонзола, сырный соус."],
+["4 сыра","Пицца",600,"380 г","Моцарелла, горгонзола, пармезан, сливочный соус."],
+["Картофель фри","Закуски",230,"150 г","Рекомендуем с красным соусом."],
+["Картофельные дольки","Закуски",230,"150 г","Рекомендуем с сырным соусом."],
+["Стрипсы куриные","Закуски",320,"5 шт.","Рекомендуем с сырным соусом."],
+["Луковые кольца","Закуски",230,"100 г","Рекомендуем с сырным соусом."],
+["Сырные палочки","Закуски",230,"100 г","Моцарелла."],
+["Начос с говяжьим фаршем","Закуски",450,"250/30 г","Томатный соус и сырная заправка."],
+["Гренки чесночные","Закуски",230,"100 г","Рекомендуем с соусом тар-тар."],
+["Медальон из говяжьей вырезки","Мясо",850,"250 г","Перечный соус, томлёные томаты, руккола."],
+["Свиные рёбрышки","Мясо",520,"350 г","Медово-острый соус или BBQ."],
+["Колбаски Нюрнбергские","Мясо",470,"250 г","Рубленая свинина, картофель, перечный соус."],
+["Жареный картофель","Мясо",370,"280 г","С грибами и беконом."],
+["Колбаска Курвуст","Птица",470,"300/30 г","Куриная колбаска с картофелем и перечным соусом."],
+["Куриное филе с овощами","Птица",420,"250 г","В сливочном соусе."],
+["Крылья Баффало","Птица",450,"","Медово-острый соус или BBQ."],
+["Том-Ям Lite","Супы",500,"320 г","С морепродуктами."],
+["Сырный крем-суп","Супы",400,"320 г","С беконом."],
+["Томатный крем-суп","Супы",450,"320 г","С морепродуктами."],
+["Удон с говядиной","Азия",520,"300 г","Овощи, перечно-сливочный соус."],
+["Удон с морепродуктами","Азия",490,"250 г","В сливочном соусе."],
+["Гёдза со свининой","Азия",410,"200/50 г","С устричным соусом."],
+["Боул с курицей","Азия",390,"350 г","Киноа, черри, яйцо, огурец, кукуруза, салатный микс, заправка."],
+["Боул с тунцом","Азия",390,"350 г","Киноа, черри, яйцо, огурец, кукуруза, салатный микс, заправка."],
+["Боул с халуми","Азия",390,"350 г","Киноа, черри, яйцо, огурец, кукуруза, салатный микс, заправка."],
+["Дерзкий ананас","Лимонады",230,"330 мл","Пюре ананаса, сироп блю кюрасао, содовая."],
+["Черничный джек","Лимонады",230,"330 мл","Пюре черники, сироп блю кюрасао, содовая."],
+["Персик бабл гам","Лимонады",230,"330 мл","Пюре персика, сироп бабл гам, содовая."],
+["Киви базилик","Лимонады",230,"330 мл","Пюре киви, сироп базилик, содовая."]
+];
+const $=id=>document.getElementById(id);
+let category="Все";
+let cart={};
+const money=n=>n.toLocaleString("ru-RU")+" ₽";
+function sum(){
+return Object.keys(cart).reduce((s,i)=>s+data[i][2]*cart[i],0)
+}
+function render(){
+$("categories").innerHTML=["Все",...new Set(data.map(d=>d[1]))].map(c=>`<button class="${category===c?'active':''}" onclick="category='${c}';render()">${c}</button>`).join("");
+$("menu").innerHTML=data.map((d,i)=>({d,i})).filter(({d})=>(category==="Все"||d[1]===category)&&d.join(" ").toLowerCase().includes($("search").value.toLowerCase())).map(({d,i})=>`
+<article class="dish">
+<img src="images/${i+1}.jpg" alt="${d[0]}" onerror="this.style.display='none'" onclick="window.open(this.src,'_blank')">
+<h3>${d[0]}</h3>
+<small>${d[3]}</small>
+<p>${d[4]}</p>
+<div class="price">${money(d[2])}</div>
+<button onclick="add(${i},1)">В корзину ${cart[i]?'('+cart[i]+')':''}</button>
+</article>`).join("");
+$("cartButton").textContent="Корзина · "+money(sum());
+}
+function add(i,n){
+cart[i]=Math.max(0,(cart[i]||0)+n);
+if(!cart[i])delete cart[i];
+render();
+renderCart();
+}
+function renderCart(){
+$("cartItems").innerHTML=Object.keys(cart).map(i=>`<div class="line"><span>${data[i][0]}<br><small>${money(data[i][2]*cart[i])}</small></span><button onclick="add(${i},-1)">−</button>${cart[i]}<button onclick="add(${i},1)">+</button></div>`).join("")||"Корзина пуста";
+$("total").textContent="Итого: "+money(sum());
+$("checkout").querySelector('[type=submit]').disabled=!sum();
+}
+$("search").oninput=render;
+$("cartButton").onclick=()=>{
+renderCart();
+$("cartDialog").showModal();
+};
+$("closeCart").onclick=()=>$("cartDialog").close();
+$("checkout").onsubmit=e=>{
+e.preventDefault();
+if(sum())alert("Демонстрационный предзаказ сформирован. Заказ в ресторан не отправлен.");
+};
+render();
+</script>
+</body>
+</html>
