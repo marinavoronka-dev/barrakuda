@@ -115,7 +115,7 @@ function render(){
 $("categories").innerHTML=["Все",...new Set(data.map(d=>d[1]))].map(c=>`<button class="${category===c?'active':''}" onclick="category='${c}';render()">${c}</button>`).join("");
 $("menu").innerHTML=data.map((d,i)=>({d,i})).filter(({d})=>(category==="Все"||d[1]===category)&&d.join(" ").toLowerCase().includes($("search").value.toLowerCase())).map(({d,i})=>`
 <article class="dish">
-<img src="images/${i+1}.jpg" alt="${d[0]}" onerror="this.style.display='none'" onclick="window.open(this.src,'_blank')">
+<img src="${i+1}.jpg" alt="${d[0]}" onerror="this.style.display='none'" onclick="window.open(this.src,'_blank')">
 <h3>${d[0]}</h3>
 <small>${d[3]}</small>
 <p>${d[4]}</p>
