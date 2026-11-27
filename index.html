@@ -34,6 +34,8 @@ small{color:#aaa}
 nav{flex-wrap:wrap;overflow:visible}
 @media(max-width:480px){#menu{grid-template-columns:repeat(2,minmax(0,1fr))}.dish{padding:10px}.dish img{height:130px}}
 .brand{margin:0 auto;width:min(320px,85vw);aspect-ratio:1.85;overflow:hidden;position:relative;background:#000}.brand img{position:absolute;width:135%;max-width:none;height:auto;left:50%;top:51%;transform:translate(-50%,-50%);display:block}header{background:#000;padding:20px 15px 25px}
+#sections{display:flex;gap:10px;margin:12px 0 4px}#sections button{flex:1;background:#292929;color:white;border:1px solid #444;font-size:17px;padding:15px}#sections button.active{background:#d4ad72;color:#151515;border-color:#d4ad72}.dish.lemonade img{height:240px;object-fit:contain;object-position:center;background:#171717}.dish.lemonade{min-width:0}
+@media(max-width:480px){.dish.lemonade img{height:190px}#sections button{font-size:15px;padding:12px}}
 </style>
 </head>
 <body>
@@ -45,6 +47,7 @@ nav{flex-wrap:wrap;overflow:visible}
 </header>
 <main>
 <input id="search" placeholder="Найти блюдо...">
+<div id="sections" aria-label="Разделы меню"><button type="button" id="kitchenTab" onclick="switchSection('Кухня')">Кухня</button><button type="button" id="barTab" onclick="switchSection('Бар')">Барная карта</button></div>
 <nav id="categories"></nav>
 <section id="menu"></section>
 </main>
@@ -160,15 +163,21 @@ const data=[
 ];
 const $=id=>document.getElementById(id);
 let category="Все";
+let section="Кухня";
+const barCategories=new Set(["Лимонады","Коктейли","Шоты","Настойки","Горячие напитки","Крепкий алкоголь","Вино и шампанское","Вермут","Напитки"]);
+const inSection=d=>section==="Бар"?barCategories.has(d[1]):!barCategories.has(d[1]);
+function switchSection(value){section=value;category="Все";$("search").value="";render();}
 let cart={};
 const money=n=>n.toLocaleString("ru-RU")+" ₽";
 function sum(){
 return Object.keys(cart).reduce((s,i)=>s+data[i][2]*cart[i],0)
 }
 function render(){
-$("categories").innerHTML=["Все",...new Set(data.map(d=>d[1]))].map(c=>`<button class="${category===c?'active':''}" onclick="category='${c}';render()">${c}</button>`).join("");
-$("menu").innerHTML=data.map((d,i)=>({d,i})).filter(({d})=>(category==="Все"||d[1]===category)&&d.join(" ").toLowerCase().includes($("search").value.toLowerCase())).map(({d,i})=>`
-<article class="dish">
+$("kitchenTab").classList.toggle("active",section==="Кухня");$("barTab").classList.toggle("active",section==="Бар");
+$("kitchenTab").setAttribute("aria-pressed",section==="Кухня");$("barTab").setAttribute("aria-pressed",section==="Бар");
+$("categories").innerHTML=["Все",...new Set(data.filter(inSection).map(d=>d[1]))].map(c=>`<button class="${category===c?'active':''}" onclick="category='${c}';render()">${c}</button>`).join("");
+$("menu").innerHTML=data.map((d,i)=>({d,i})).filter(({d})=>inSection(d)&&(category==="Все"||d[1]===category)&&d.join(" ").toLowerCase().includes($("search").value.toLowerCase())).map(({d,i})=>`
+<article class="dish ${d[1]==="Лимонады"?"lemonade":""}">
 ${i<35?`<img src="${i+1}.jpg" alt="${d[0]}" onerror="this.style.display='none'" onclick="window.open(this.src,'_blank')">`:""}
 <h3>${d[0]}</h3>
 <small>${d[3]}</small>
