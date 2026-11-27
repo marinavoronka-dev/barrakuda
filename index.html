@@ -58,10 +58,11 @@ nav{flex-wrap:wrap;overflow:visible}
 <form id="checkout">
 <input placeholder="Имя гостя" required>
 <input type="tel" placeholder="Телефон" required>
-<label>Дата посещения</label>
-<input type="date" required>
-<label>Время посещения</label>
-<input type="time" required>
+<label for="readyDate">Дата готовности блюд</label>
+<input id="readyDate" type="date" required>
+<label for="readyTime">К какому времени приготовить блюда?</label>
+<input id="readyTime" type="time" required>
+<p><small>Укажите желаемое время готовности по местному времени ресторана. Время требует подтверждения персоналом.</small></p>
 <input type="number" min="1" placeholder="Количество гостей" required>
 <textarea placeholder="Пожелания к заказу"></textarea>
 <p><small>Демо: заказ не отправляется в ресторан.</small></p>
@@ -196,7 +197,9 @@ $("cartDialog").showModal();
 $("closeCart").onclick=()=>$("cartDialog").close();
 $("checkout").onsubmit=e=>{
 e.preventDefault();
-if(sum())alert("Демонстрационный предзаказ сформирован. Заказ в ресторан не отправлен.");
+const date=$("readyDate").value,time=$("readyTime").value;
+if(new Date(date+"T"+time)<=new Date()){alert("Выберите дату и время в будущем.");return;}
+if(sum())alert("Демонстрационный предзаказ сформирован.\nПриготовить блюда к "+date.split("-").reverse().join(".")+" в "+time+"\nИтого: "+money(sum())+"\nЗаказ в ресторан не отправлен.");
 };
 render();
 </script>
