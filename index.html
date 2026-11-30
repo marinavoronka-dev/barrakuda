@@ -36,6 +36,8 @@ nav{flex-wrap:wrap;overflow:visible}
 .brand{margin:0 auto;width:min(380px,90vw);background:#000;line-height:0}.brand img{display:block;width:100%;height:auto;max-height:300px;object-fit:contain;margin:auto}header{background:#000;padding:20px 15px 25px}
 #sections{display:flex;gap:10px;margin:12px 0 4px}#sections button{flex:1;background:#292929;color:white;border:1px solid #444;font-size:17px;padding:15px}#sections button.active{background:#d4ad72;color:#151515;border-color:#d4ad72}.dish.lemonade img{height:240px;object-fit:contain;object-position:center;background:#171717}.dish.lemonade{min-width:0}
 @media(max-width:480px){.dish.lemonade img{height:190px}#sections button{font-size:15px;padding:12px}}
+.dish.bar-photo img{height:240px;object-fit:contain;object-position:center;background:#171717}
+@media(max-width:480px){.dish.bar-photo img{height:190px}}
 </style>
 </head>
 <body>
@@ -177,8 +179,8 @@ $("kitchenTab").classList.toggle("active",section==="Кухня");$("barTab").cl
 $("kitchenTab").setAttribute("aria-pressed",section==="Кухня");$("barTab").setAttribute("aria-pressed",section==="Бар");
 $("categories").innerHTML=["Все",...new Set(data.filter(inSection).map(d=>d[1]))].map(c=>`<button class="${category===c?'active':''}" onclick="category='${c}';render()">${c}</button>`).join("");
 $("menu").innerHTML=data.map((d,i)=>({d,i})).filter(({d})=>inSection(d)&&(category==="Все"||d[1]===category)&&d.join(" ").toLowerCase().includes($("search").value.toLowerCase())).map(({d,i})=>`
-<article class="dish ${d[1]==="Лимонады"?"lemonade":""}">
-${i<35?`<img src="${i+1}.jpg" alt="${d[0]}" onerror="this.style.display='none'" onclick="window.open(this.src,'_blank')">`:""}
+<article class="dish ${d[1]==="Лимонады"?"lemonade":""} ${["Коктейли","Шоты","Настойки"].includes(d[1])?"bar-photo":""}">
+${(i<35||(i>=37&&i<=62)||d[1]==="Настойки")?`<img src="${d[1]==="Настойки"?"tinctures.jpg":(i+1)+".jpg"}" alt="${d[0]}" onerror="this.style.display='none'" onclick="window.open(this.src,'_blank')">`:""}
 <h3>${d[0]}</h3>
 <small>${d[3]}</small>
 <p>${d[4]}</p>
